@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Роман Лекомцев</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --accent: #00d4ff;
+      --accent2: #7b2fff;
+      --glow: rgba(0, 212, 255, 0.35);
+    }
+
+    body {
+      background: #0a0a0a;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      color: #fff;
+    }
+
+    /* Animated background */
+    .bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .bg::before, .bg::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.18;
+      animation: drift 12s ease-in-out infinite alternate;
+    }
+    .bg::before {
+      width: 500px; height: 500px;
+      background: var(--accent);
+      top: -150px; left: -150px;
+    }
+    .bg::after {
+      width: 600px; height: 600px;
+      background: var(--accent2);
+      bottom: -200px; right: -200px;
+      animation-delay: -6s;
+    }
+
+    @keyframes drift {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(40px, 30px) scale(1.08); }
+    }
+
+    /* Card */
+    .card {
+      position: relative;
+      z-index: 1;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 28px;
+      padding: 52px 48px 44px;
+      max-width: 480px;
+      width: calc(100% - 32px);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow:
+        0 0 0 1px rgba(0,212,255,0.06),
+        0 32px 80px rgba(0,0,0,0.6),
+        0 0 80px rgba(0,212,255,0.05);
+      animation: cardIn 0.7s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(32px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Avatar */
+    .avatar-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 28px;
+    }
+    .avatar {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: -1px;
+      box-shadow: 0 0 32px var(--glow), 0 0 0 3px rgba(0,212,255,0.2);
+      animation: pulseAvatar 3s ease-in-out infinite;
+    }
+
+    @keyframes pulseAvatar {
+      0%, 100% { box-shadow: 0 0 32px var(--glow), 0 0 0 3px rgba(0,212,255,0.2); }
+      50%       { box-shadow: 0 0 52px rgba(0,212,255,0.55), 0 0 0 6px rgba(0,212,255,0.12); }
+    }
+
+    /* Name */
+    .name {
+      text-align: center;
+      font-size: clamp(26px, 6vw, 36px);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      line-height: 1.1;
+      background: linear-gradient(90deg, #fff 0%, var(--accent) 50%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-size: 200% auto;
+      animation: shimmer 4s linear infinite;
+      filter: drop-shadow(0 0 18px rgba(0,212,255,0.3));
+      margin-bottom: 10px;
+    }
+
+    @keyframes shimmer {
+      0%   { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+
+    /* Role */
+    .role {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 400;
+      color: rgba(255,255,255,0.5);
+      letter-spacing: 0.3px;
+      line-height: 1.5;
+      margin-bottom: 32px;
+      max-width: 320px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Divider */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0,212,255,0.3), transparent);
+      margin-bottom: 28px;
+    }
+
+    /* Social icons */
+    .socials {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin-bottom: 32px;
+    }
+
+    .social-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.6);
+      text-decoration: none;
+      transition: all 0.25s cubic-bezier(.22,1,.36,1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .social-link::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+
+    .social-link.telegram::before { background: linear-gradient(135deg, #0088cc55, #00d4ff33); }
+    .social-link.vk::before       { background: linear-gradient(135deg, #4a76a855, #5b9bd555); }
+    .social-link.instagram::before { background: linear-gradient(135deg, #f0904255, #e1306c55, #833ab455); }
+
+    .social-link:hover {
+      transform: translateY(-4px) scale(1.08);
+      border-color: rgba(0,212,255,0.4);
+      color: #fff;
+    }
+    .social-link.telegram:hover { box-shadow: 0 8px 24px rgba(0,136,204,0.35); }
+    .social-link.vk:hover       { box-shadow: 0 8px 24px rgba(74,118,168,0.35); }
+    .social-link.instagram:hover { box-shadow: 0 8px 24px rgba(225,48,108,0.35); }
+
+    .social-link:hover::before { opacity: 1; }
+
+    .social-link svg {
+      position: relative;
+      z-index: 1;
+      transition: transform 0.25s;
+    }
+    .social-link:hover svg { transform: scale(1.1); }
+
+    /* CTA button */
+    .cta {
+      display: block;
+      width: 100%;
+      padding: 16px 24px;
+      border-radius: 14px;
+      border: none;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-align: center;
+      text-decoration: none;
+      color: #fff;
+      background: linear-gradient(90deg, var(--accent2), var(--accent));
+      background-size: 200% auto;
+      box-shadow: 0 4px 24px rgba(0,212,255,0.25);
+      transition: all 0.3s cubic-bezier(.22,1,.36,1);
+      position: relative;
+      overflow: hidden;
+      animation: buttonIn 0.8s 0.3s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    @keyframes buttonIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .cta::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0);
+      transition: background 0.2s;
+    }
+
+    .cta:hover {
+      background-position: right center;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 36px rgba(0,212,255,0.4);
+    }
+    .cta:hover::after { background: rgba(255,255,255,0.06); }
+    .cta:active { transform: translateY(0) scale(0.98); }
+
+    .cta-inner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .cta-arrow {
+      transition: transform 0.25s;
+    }
+    .cta:hover .cta-arrow { transform: translateX(4px); }
+
+    /* Tag / badge */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0,212,255,0.08);
+      border: 1px solid rgba(0,212,255,0.2);
+      border-radius: 100px;
+      padding: 5px 14px;
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      margin: 0 auto 28px;
+      display: flex;
+      justify-content: center;
+      width: fit-content;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 6px var(--accent);
+      animation: blink 1.8s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.3; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg"></div>
+
+  <div class="card">
+
+    <div class="avatar-wrap">
+      <div class="avatar">РЛ</div>
+    </div>
+
+    <div class="name">Роман Лекомцев</div>
+
+    <div class="badge">
+      <span class="badge-dot"></span>
+      Открыт к общению
+    </div>
+
+    <div class="role">Руководитель сети<br><strong style="color:rgba(255,255,255,0.8)">Первая Школа Тенниса</strong></div>
+
+    <div class="divider"></div>
+
+    <div class="socials">
+
+      <!-- Telegram -->
+      <a href="https://t.me/Roman_Lekomtsev" target="_blank" rel="noopener" class="social-link telegram" title="Telegram">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M21.944 3.139a1.5 1.5 0 0 0-1.528-.232L2.873 9.773a1.5 1.5 0 0 0 .104 2.8l4.181 1.31 1.545 5.147a1 1 0 0 0 1.7.427l2.427-2.427 4.37 3.276a1.5 1.5 0 0 0 2.364-1.03L22.5 4.5a1.5 1.5 0 0 0-.556-1.361zM9.5 16.5l-1-3.5 8.5-7-7.5 8.5v2z" fill="currentColor"/>
+        </svg>
+      </a>
+
+      <!-- VK -->
+      <a href="https://vk.com/" target="_blank" rel="noopener" class="social-link vk" title="ВКонтакте">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M13.162 18.994c.609 0 .87-.406.87-.863V15.56c0-.312.078-.442.31-.442.18 0 .468.09.921.54 1.078 1.082 1.625 1.875 1.625 1.875h2.297s.797 0 .422-.738c-.078-.156-.547-.75-1.516-1.68-.984-.937-1.015-.843-.047-2.343 1.063-1.594 1.407-2.703 1.266-3-.14-.266-.906-.14-1.438-.14h-2.203s-.266-.015-.39.156c-.125.172-.125.422-.125.422s-.344 2.25-1.266 3.594C13.115 14.65 12.74 14.9 12.49 14.9c-.25 0-.281-.156-.281-.484V8.994c0-.547-.172-.703-.656-.703H8.615s-.344 0-.5.156c-.14.141-.047.438-.047.438s2.266.5 2.453 1.844c.047.547.047.734.047.734V13.9c0 .453-.078.547-.297.547-.547 0-1.86-1.781-2.703-3.953-.156-.453-.234-.5-.75-.5H4.865c-.484 0-.547.156-.547.39 0 .407 2.36 5.844 4.906 7.313 2.156 1.281 4.297 1.297 4.297 1.297z" fill="currentColor"/>
+        </svg>
+      </a>
+
+      <!-- Instagram -->
+      <a href="https://instagram.com/" target="_blank" rel="noopener" class="social-link instagram" title="Instagram">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <rect x="2" y="2" width="20" height="20" rx="6" stroke="currentColor" stroke-width="2" fill="none"/>
+          <circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="2" fill="none"/>
+          <circle cx="17.5" cy="6.5" r="1.25" fill="currentColor"/>
+        </svg>
+      </a>
+
+    </div>
+
+    <a href="https://t.me/Roman_Lekomtsev" target="_blank" rel="noopener" class="cta">
+      <span class="cta-inner">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M21.944 3.139a1.5 1.5 0 0 0-1.528-.232L2.873 9.773a1.5 1.5 0 0 0 .104 2.8l4.181 1.31 1.545 5.147a1 1 0 0 0 1.7.427l2.427-2.427 4.37 3.276a1.5 1.5 0 0 0 2.364-1.03L22.5 4.5a1.5 1.5 0 0 0-.556-1.361zM9.5 16.5l-1-3.5 8.5-7-7.5 8.5v2z" fill="currentColor"/>
+        </svg>
+        Написать мне
+        <svg class="cta-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+    </a>
+
+  </div>
+
+</body>
+</html>
